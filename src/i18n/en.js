@@ -124,7 +124,9 @@ export default {
   form: {
     name: "Your name",
     phone: "Phone / WhatsApp",
-    phoneHelp: "Please include your country code.",
+    phoneCode: "Country code",
+    phoneHelp: "Choose your country code, or select Other (+) to enter it yourself.",
+    email: "Email",
     date: "Date",
     time: "Time",
     note: "Notes",
@@ -138,6 +140,7 @@ export default {
     err: {
       name: "Please tell us your name.",
       phone: "Please check your phone number.",
+      email: "Please check your email address.",
       date: "Choose the date you would like to visit.",
       dateGone: "That date has already passed.",
       time: "Choose a time.",
@@ -174,7 +177,7 @@ export default {
     policyClose: "Close",
     policyHtml: `<p>The Lash Story only collects what you enter in the booking form, to confirm your appointment and talk through your lash style.</p>
 <h3>What we collect</h3>
-<p>Your name, phone number / WhatsApp, preferred date and time, and any note you leave.</p>
+<p>Your name, phone number / WhatsApp, email, preferred date and time, and any note you leave.</p>
 <h3>How we use it</h3>
 <p>The studio uses it to message or call you to confirm the booking and discuss the service. We do not use it for anything else without your consent.</p>
 <h3>Sharing</h3>

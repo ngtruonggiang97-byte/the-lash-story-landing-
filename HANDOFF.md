@@ -70,3 +70,8 @@ npm run i18n:table                # tạo lại I18N-REVIEW.md
 
 ### Cập nhật 20/11/2026
 - Thêm popup Chính sách bảo mật ở footer (dialog, song ngữ, nội dung ở `footer.policyHtml` trong i18n). Nội dung do Claude soạn dựa trên các trường form, Ryan cần đọc lại.
+
+### Cập nhật 27/11/2026
+- Form đặt lịch: thêm trường Email bắt buộc (VI & EN, cập nhật Chính sách bảo mật), thêm dropdown đầu số quốc gia (`phone_code`, 45 nước + `Other (+)`, mặc định `+84 Vietnam`) chỉ trên bản EN với logic ghép số tự bỏ `0` đầu và không ghép trùng khi đã có `+`.
+- Cập nhật `FORM_ENDPOINT` dùng chung Nail & Lash (`AKfycbxZKZdEsWcc-I2y57e5ngxZYVFeqbr8e-eIRL5ywTS6Pvh7-1bYuJWyDdmKgoavYjMeNA/exec`), giữ `brand: "lash"`, payload đủ 19 cột A..S (`phone_code` cột C, `phone` cột D, `email` cột E, `gclid/gbraid/wbraid` cột Q..S), đồng bộ `apps-script/Code.gs`.
+- Cập nhật `scripts/check.mjs` và `scripts/check-i18n.mjs` chặn/mock `script.google.com` khi test tự động.

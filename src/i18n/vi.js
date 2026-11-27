@@ -125,7 +125,9 @@ export default {
   form: {
     name: "Tên của bạn",
     phone: "Số điện thoại / Zalo",
+    phoneCode: "Mã vùng",
     phoneHelp: "",
+    email: "Email",
     date: "Ngày",
     time: "Khung giờ",
     note: "Ghi chú",
@@ -139,6 +141,7 @@ export default {
     err: {
       name: "Bạn cho studio xin tên nhé.",
       phone: "Bạn kiểm tra lại số điện thoại giúp studio nhé.",
+      email: "Bạn kiểm tra lại địa chỉ email giúp studio nhé.",
       date: "Chọn ngày bạn muốn đến.",
       dateGone: "Ngày này đã qua.",
       time: "Chọn một khung giờ.",
@@ -175,7 +178,7 @@ export default {
     policyClose: "Đóng",
     policyHtml: `<p>The Lash Story chỉ thu thập thông tin bạn điền trong form đặt lịch để xác nhận lịch hẹn và tư vấn kiểu mi.</p>
 <h3>Thông tin chúng tôi thu thập</h3>
-<p>Tên, số điện thoại / Zalo, ngày giờ mong muốn và ghi chú bạn để lại.</p>
+<p>Tên, số điện thoại / Zalo, email, ngày giờ mong muốn và ghi chú bạn để lại.</p>
 <h3>Mục đích sử dụng</h3>
 <p>Studio dùng thông tin này để nhắn tin hoặc gọi xác nhận lịch và trao đổi về dịch vụ. Chúng tôi không dùng cho mục đích nào khác khi chưa có sự đồng ý của bạn.</p>
 <h3>Chia sẻ thông tin</h3>

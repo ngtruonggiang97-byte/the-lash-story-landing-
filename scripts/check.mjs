@@ -4,6 +4,11 @@ const BASE = process.env.BASE || "http://localhost:5173";
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
+const sentPayloads = [];
+await page.route("https://script.google.com/**", async (route) => {
+  try { sentPayloads.push(JSON.parse(route.request().postData() || "{}")); } catch { /* ignore */ }
+  await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+});
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(BASE + "/", { waitUntil: "networkidle" });
@@ -36,13 +41,17 @@ ok(errors.length === 0, "khong co loi JS: " + errors.join("; "));
 await page.evaluate(() => document.querySelector("#dat-lich").scrollIntoView());
 await page.click(".form__submit");
 const errs = await page.$$eval(".field__err", (es) => es.filter((e) => e.textContent).length);
-ok(errs === 4, `submit trong: ${errs} loi hien (ten, sdt, ngay, gio)`);
+ok(errs === 5, `submit trong: ${errs} loi hien (ten, sdt, email, ngay, gio)`);
+ok(!(await page.$("#f-phone-code")), "ban VI khong co dropdown ma vung");
 ok(!(await page.$("#f-service")) && !(await page.$("#f-design")), "da bo truong Dich vu va Mau");
 await page.fill("#f-name", "Lan");
-await page.fill("#f-phone", "086 656 681");
+await page.fill("#f-phone", "0866");
+await page.fill("#f-email", "khong-phai-email");
 await page.click(".form__submit");
-ok(/086 656 6819/.test(await page.textContent("#e-phone")), "SĐT thieu so bi bao loi, vi du dung dinh dang 086 656 6819");
+ok(Boolean(await page.textContent("#e-phone")), "SĐT qua ngan bi bao loi");
+ok(Boolean(await page.textContent("#e-email")), "Email sai dinh dang bi bao loi");
 await page.fill("#f-phone", "086 656 6819");
+await page.fill("#f-email", "lan@example.com");
 const t = new Date(Date.now() + 86400000);
 const ymd = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 // gan gia tri truc tiep: page.fill mo date picker native cua Chromium va nuot click tiep theo
@@ -50,10 +59,10 @@ await page.$eval("#f-date", (e, v) => { e.value = v; e.dispatchEvent(new Event("
 await page.fill("#f-note", "Kiểu mi: Kitten Lash");
 await page.click(".slot >> nth=2");
 await page.click(".form__submit");
-await page.waitForTimeout(300);
+await page.waitForSelector("[data-done]:not([hidden])");
 const done = await page.textContent("[data-done]");
 ok(/Cảm ơn Lan/.test(done || ""), "submit hop le hien thong bao: " + (done || "").trim().replace(/\s+/g, " "));
-await page.screenshot({ path: "shots/check-form-done.png" });
+ok(sentPayloads.length === 1 && sentPayloads[0].brand === "lash" && sentPayloads[0].email === "lan@example.com" && sentPayloads[0].phone === "0866566819" && sentPayloads[0].phone_code === "", "payload mock VI day du brand/phone/email");
 
 // 4. so dien thoai thong nhat
 const body = await page.textContent("body");

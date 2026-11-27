@@ -59,12 +59,34 @@ export function initForm() {
   };
   fillHidden();
 
-  // Thoai mai cho khach: chi can 7-15 chu so, co the co dau +, khoang trang, dau cham, gach, ngoac (so quoc te khong co so 0 dau)
-  const phoneOk = (v) => /^\+?\d{7,15}$/.test(v.replace(/[\s.\-()]/g, ""));
+  const codeEl = form.elements.phone_code;
+  const combinePhone = (raw) => {
+    const clean = raw.replace(/[\s.\-()]/g, "");
+    const code = codeEl ? codeEl.value : "";
+    if (!code || clean.startsWith("+")) return { code: "", full: clean, display: raw.trim() };
+    const local = clean.replace(/^0+/, "");
+    const full = code + local;
+    const display = `${code} ${raw.trim().replace(/^0+/, "")}`.trim();
+    return { code, full, display };
+  };
+
+  // Thoai mai cho khach: chi can 7-15 chu so, co the co dau +, khoang trang, dau cham, gach, ngoac.
+  // Khi ghep ma vung (ban EN): phan so sau ma vung toi thieu 6 chu so va tong 8-15 chu so.
+  const phoneOk = (v) => {
+    const clean = v.replace(/[\s.\-()]/g, "");
+    const code = codeEl ? codeEl.value : "";
+    if (code && !clean.startsWith("+")) {
+      const local = clean.replace(/^0+/, "");
+      return /^\d{6,14}$/.test(local) && /^\+\d{8,15}$/.test(code + local);
+    }
+    return /^\+?\d{7,15}$/.test(clean);
+  };
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
   const rules = {
     name: (v) => (v.trim().length >= 2 ? "" : I.err.name),
     phone: (v) => (phoneOk(v) ? "" : I.err.phone),
+    email: (v) => (emailOk(v) ? "" : I.err.email),
     date: (v) => (!v ? I.err.date : v < todayStr ? I.err.dateGone : ""),
     time: (v) => {
       if (!v) return I.err.time;
@@ -73,7 +95,7 @@ export function initForm() {
       return form.elements.date.value === todayStr && h * 60 + m <= now.getHours() * 60 + now.getMinutes() ? I.err.timeGone : "";
     },
   };
-  const errIds = { name: "e-name", phone: "e-phone", date: "e-date", time: "e-time" };
+  const errIds = { name: "e-name", phone: "e-phone", email: "e-email", date: "e-date", time: "e-time" };
 
   function check(name) {
     const v = name === "time" ? (form.querySelector('input[name="time"]:checked')?.value || "") : form.elements[name].value;
@@ -84,12 +106,13 @@ export function initForm() {
     if (name !== "time") form.elements[name].setAttribute("aria-invalid", String(!!msg));
     return !msg;
   }
-  ["name", "phone", "date"].forEach((n) => {
+  ["name", "phone", "email", "date"].forEach((n) => {
     form.elements[n].addEventListener("blur", () => form.elements[n].value && check(n));
     // Dang bao loi thi kiem tra lai ngay khi khach go / chon. Loi mat luc dang go (khong phai luc blur) de trang
     // khong dich len giua luc khach nhan - tha vao o ke tiep (vd khung gio), lam mat cu cham.
     form.elements[n].addEventListener("input", () => { if (form.elements[n].closest(".field").classList.contains("is-invalid")) check(n); });
   });
+  if (codeEl) codeEl.addEventListener("change", () => { if (codeEl.closest(".field").classList.contains("is-invalid")) check("phone"); });
   form.addEventListener("change", (e) => { if (e.target.name === "time") check("time"); });
 
   const fmtDate = (ymd) => {
@@ -120,10 +143,13 @@ export function initForm() {
     fillHidden();
     const f = new FormData(form);
     const slot = form.querySelector('input[name="time"]:checked');
+    const ph = combinePhone(f.get("phone") || "");
     const payload = {
       brand: FORM_BRAND,
       name: f.get("name").trim(),
-      phone: f.get("phone").replace(/[\s.\-()]/g, ""),
+      phone_code: ph.code,
+      phone: ph.full,
+      email: f.get("email").trim(),
       date: f.get("date"),
       time: f.get("time"),
       note: (f.get("note") || "").trim(),
@@ -143,7 +169,7 @@ export function initForm() {
     if (!ok) { errBox.textContent = I.sendError; errBox.hidden = false; return; }   // loi: khong ban Lead
 
     const done = document.querySelector("[data-done]");
-    const vars = { name: escapeHtml(payload.name), date: escapeHtml(fmtDate(payload.date)), time: escapeHtml(slot?.dataset.label || payload.time), phone: escapeHtml(f.get("phone").trim()) };
+    const vars = { name: escapeHtml(payload.name), date: escapeHtml(fmtDate(payload.date)), time: escapeHtml(slot?.dataset.label || payload.time), phone: escapeHtml(ph.display) };
     done.innerHTML = `<h3>${fill(I.done.title, vars)}</h3><p>${fill(I.done.body, vars)}</p>`;
     form.classList.add("is-sent");
     done.hidden = false;

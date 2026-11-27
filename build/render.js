@@ -16,6 +16,56 @@ export const DICTS = { vi, en };
 // Menu cuon nhanh: [id section, khoa nhan trong nav.items]. Dung chung cho desktop va panel mobile.
 export const NAV_ITEMS = [["story", "story"], ["services", "services"], ["bang-gia", "menu"], ["insta", "insta"]];
 
+// Dau so quoc gia cho form ban EN (~45 nuoc pho bien, mac dinh +84 Vietnam, cuoi cung la Other (+))
+const COUNTRY_CODES = [
+  ["+84", "Vietnam"],
+  ["+1", "US / Canada"],
+  ["+44", "UK"],
+  ["+61", "Australia"],
+  ["+64", "New Zealand"],
+  ["+82", "South Korea"],
+  ["+81", "Japan"],
+  ["+86", "China"],
+  ["+852", "Hong Kong"],
+  ["+886", "Taiwan"],
+  ["+65", "Singapore"],
+  ["+60", "Malaysia"],
+  ["+66", "Thailand"],
+  ["+62", "Indonesia"],
+  ["+63", "Philippines"],
+  ["+91", "India"],
+  ["+33", "France"],
+  ["+49", "Germany"],
+  ["+39", "Italy"],
+  ["+34", "Spain"],
+  ["+31", "Netherlands"],
+  ["+32", "Belgium"],
+  ["+41", "Switzerland"],
+  ["+43", "Austria"],
+  ["+46", "Sweden"],
+  ["+47", "Norway"],
+  ["+45", "Denmark"],
+  ["+358", "Finland"],
+  ["+353", "Ireland"],
+  ["+351", "Portugal"],
+  ["+48", "Poland"],
+  ["+420", "Czechia"],
+  ["+30", "Greece"],
+  ["+7", "Russia"],
+  ["+380", "Ukraine"],
+  ["+90", "Turkey"],
+  ["+971", "UAE"],
+  ["+966", "Saudi Arabia"],
+  ["+972", "Israel"],
+  ["+27", "South Africa"],
+  ["+55", "Brazil"],
+  ["+52", "Mexico"],
+  ["+54", "Argentina"],
+  ["+855", "Cambodia"],
+  ["+856", "Laos"],
+  ["", "Other (+)"],
+];
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
 const get = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -135,6 +185,11 @@ function blocks(t) {
   };
   const jsonLd = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 
+  const phoneDesc = t.form.phoneHelp ? "e-phone h-phone" : "e-phone";
+  const phoneInput = t.form.phoneRule === "intl"
+    ? `<div class="phone-row"><select id="f-phone-code" name="phone_code" class="phone-row__code" aria-label="${esc(t.form.phoneCode)}" autocomplete="tel-country-code">${COUNTRY_CODES.map(([code, label]) => `<option value="${esc(code)}"${code === "+84" ? " selected" : ""}>${esc(code ? `${code} ${label}` : label)}</option>`).join("")}</select><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required aria-describedby="${phoneDesc}" /></div>`
+    : `<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="${phoneDesc}" />`;
+
   return {
     gtmHead,
     gtmBody,
@@ -145,8 +200,8 @@ function blocks(t) {
     menuLift,
     menuBrow,
     currencyNote: t.menu.currencyNote ? `<p class="menu__note" data-reveal="fade">${esc(t.menu.currencyNote)}</p>` : "",
+    phoneInput,
     phoneHelp: t.form.phoneHelp ? `<p class="field__help" id="h-phone">${esc(t.form.phoneHelp)}</p>` : "",
-    phoneDesc: t.form.phoneHelp ? "e-phone h-phone" : "e-phone",
     insta,
     reviews,
     reviewDots,

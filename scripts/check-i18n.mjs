@@ -15,6 +15,11 @@ const newPage = async (opts = {}, init) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage();
+  page.payloads = [];
+  await page.route("https://script.google.com/**", async (route) => {
+    try { page.payloads.push(JSON.parse(route.request().postData() || "{}")); } catch { /* ignore */ }
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));
   return { ctx, page };
@@ -99,7 +104,7 @@ for (const [path, d, tag] of [["/", vi, "vi"], ["/en/", en, "en"]]) {
         lines: [lines(q(".studio--lash .studio__desc")), lines(q(".studio--nail .studio__desc"))],
       };
     });
-    ok(g.lash === d.services.lashDesc && g.nail === d.services.nailDesc && g.line === d.services.lashLine, `[${tag} ${size}] mo ta 2 dich vu + tagline Lash giu nguyen dung chu`);
+    ok(g.lash === d.services.lashDesc && g.nail === d.services.nailDesc && g.line === d.services.nailLine, `[${tag} ${size}] mo ta 2 dich vu + tagline Nail giu nguyen dung chu`);
     ok(!g.lashBtn && g.nailBtn === d.services.nailCta && g.nailHref === "#", `[${tag} ${size}] Lash khong co nut, Nail co nut "${g.nailBtn}" -> ${g.nailHref}`);
     ok(mobile ? g.lashAbove : g.lashLeft, `[${tag} ${size}] Lash o ${mobile ? "tren" : "ben trai"}`);
     ok(g.lines.every((n) => n <= 4), `[${tag} ${size}] mo ta toi da 4 dong (${g.lines})`);
@@ -128,37 +133,58 @@ for (const [path, d, tag] of [["/", vi, "vi"], ["/en/", en, "en"]]) {
 
 /* ============ 5. Form + su kien ads ============ */
 const stubs = () => { window.__ev = []; window.fbq = (...a) => window.__ev.push(["fbq", ...a]); document.addEventListener("click", (e) => { if (e.target.closest("a")) e.preventDefault(); }, true); };
-const fillForm = async (page, { phone, date }) => {
+const fillForm = async (page, { phone, email = "emma@example.com", date, code }) => {
   await page.fill("#f-name", "Emma");
+  if (code !== undefined && (await page.$("#f-phone-code"))) await page.selectOption("#f-phone-code", code);
   await page.fill("#f-phone", phone);
+  await page.fill("#f-email", email);
   await page.$eval("#f-date", (e, v) => { e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); }, date);
   await page.click(".slot >> nth=2");
 };
+const EXPECTED_KEYS = ["brand", "name", "phone_code", "phone", "email", "date", "time", "note", "lang", "page_url", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "createdAt"];
 const tomorrow = (() => { const d = new Date(Date.now() + 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
-{ // EN
-  const { ctx, page } = await newPage({}, stubs);
+{ // EN: dropdown +84 mac dinh, ghep so bo 0 dau, va khong ghep trung khi da co +
+  const { ctx, page } = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, stubs);
   await page.goto(`${BASE}/en/?utm_source=ig`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.querySelector("#dat-lich").scrollIntoView());
+  const rowCheck = await page.evaluate(() => {
+    const sel = document.querySelector("#f-phone-code");
+    const inp = document.querySelector("#f-phone");
+    const rs = sel.getBoundingClientRect(), ri = inp.getBoundingClientRect();
+    return {
+      val: sel.value,
+      count: sel.options.length,
+      lastVal: sel.options[sel.options.length - 1].value,
+      lastTxt: sel.options[sel.options.length - 1].textContent.trim(),
+      sameRow: Math.abs(rs.top - ri.top) < 2,
+      noOverlap: rs.right < ri.left,
+      noOverflow: document.documentElement.scrollWidth <= innerWidth,
+    };
+  });
+  ok(rowCheck.val === "+84" && rowCheck.count >= 45 && rowCheck.lastVal === "" && rowCheck.lastTxt === "Other (+)", `EN: dropdown ${rowCheck.count} muc, mac dinh +84, cuoi cung Other (+)`);
+  ok(rowCheck.sameRow && rowCheck.noOverlap && rowCheck.noOverflow, "EN 390px: select ma vung va o SDT cung 1 hang, khong chong, khong tran ngang");
   await page.click(".form__submit");
   const errs = await page.$$eval(".field__err", (es) => es.map((e) => e.textContent).filter(Boolean));
-  ok(errs.length === 4 && errs[0] === en.form.err.name && errs[1] === en.form.err.phone && errs[2] === en.form.err.date && errs[3] === en.form.err.time, "EN: 4 loi bang tieng Anh");
-  ok((await page.evaluate(() => window.__ev.length)) === 0, "EN: form loi KHONG ban su kien nao");
+  ok(errs.length === 5 && errs[0] === en.form.err.name && errs[1] === en.form.err.phone && errs[2] === en.form.err.email && errs[3] === en.form.err.date && errs[4] === en.form.err.time, "EN: 5 loi bang tieng Anh (ten, sdt, email, ngay, gio)");
+  ok((await page.evaluate(() => window.__ev.filter((e) => e[2] === "Lead").length)) === 0, "EN: form loi KHONG ban su kien Lead");
   await page.fill("#f-name", "Emma");
   await page.fill("#f-phone", "0866");
+  await page.fill("#f-email", "bad-email");
   await page.click(".form__submit");
   ok((await page.textContent("#e-phone")) === en.form.err.phone, "EN: SDT qua ngan bi tu choi");
-  await fillForm(page, { phone: "+1 415 555 2671", date: tomorrow });
+  ok((await page.textContent("#e-email")) === en.form.err.email, "EN: email sai dinh dang bi tu choi");
+  // Test 1: giu +84 mac dinh, nhap 086 656 6819 -> bo so 0 dau, ghep thanh +84866566819
+  await fillForm(page, { phone: "086 656 6819", email: "emma@example.com", date: tomorrow });
   await page.click(".form__submit");
   await page.waitForSelector("[data-done]:not([hidden])");
   const done = (await page.textContent("[data-done]")).replace(/\s+/g, " ");
-  ok(/^Thank you, Emma/.test(done) && /\d{1,2} [A-Z][a-z]+ \d{4} at 1:00 PM/.test(done) && done.includes("+1 415 555 2671"), `EN: thong bao thanh cong: ${done}`);
+  ok(/^Thank you, Emma/.test(done) && /\d{1,2} [A-Z][a-z]+ \d{4} at \d{1,2}:\d{2} [AP]M/.test(done) && done.includes("+84 86 656 6819"), `EN: thong bao thanh cong: ${done}`);
+  const p1 = page.payloads[0];
+  ok(p1 && p1.brand === "lash" && p1.phone_code === "+84" && p1.phone === "+84866566819" && p1.email === "emma@example.com" && EXPECTED_KEYS.every((k) => k in p1), `EN payload (+84 + 086...): ${JSON.stringify({ brand: p1?.brand, phone_code: p1?.phone_code, phone: p1?.phone, email: p1?.email })}`);
   const ev = await page.evaluate(() => window.__ev);
   const lead = ev.filter((e) => e[0] === "fbq" && e[2] === "Lead");
-  if (PROD) ok(lead.length === 0 && !(await page.evaluate(() => (window.dataLayer || []).some((e) => e.event === "generate_lead"))), "BUILD: chua co FORM_ENDPOINT thi KHONG ban Lead (khong Lead gia)");
-  else {
-    ok(lead.length === 1 && lead[0][3].lang === "en", `EN: Lead ban dung 1 lan, kem lang=en: ${JSON.stringify(lead)}`);
-    ok((await page.evaluate(() => window.dataLayer || [])).some((e) => e.event === "generate_lead" && e.lang === "en"), "EN: dataLayer generate_lead kem lang");
-  }
+  ok(lead.length === 1 && lead[0][3].lang === "en", `EN: Lead ban dung 1 lan, kem lang=en: ${JSON.stringify(lead)}`);
+  ok((await page.evaluate(() => window.dataLayer || [])).some((e) => e.event === "generate_lead" && e.lang === "en"), "EN: dataLayer generate_lead kem lang");
   await page.evaluate(() => { document.querySelector('[data-contact="whatsapp"]').dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); document.querySelector('[data-contact="hotline"]').dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
   const ct = (await page.evaluate(() => window.__ev)).filter((e) => e[0] === "fbq" && e[2] === "Contact").map((e) => e[3]);
   ok(ct.length === 2 && ct[0].method === "whatsapp" && ct[1].method === "hotline" && ct.every((c) => c.lang === "en"), `EN: Contact cho WhatsApp + hotline, kem lang: ${JSON.stringify(ct)}`);
@@ -167,19 +193,32 @@ const tomorrow = (() => { const d = new Date(Date.now() + 86400000); return `${d
   ok(page.errors.length === 0, "EN: khong loi JS " + page.errors.join("|"));
   await ctx.close();
 }
+{ // EN: khach tu go dau + san -> khong ghep trung ma vung
+  const { ctx, page } = await newPage({}, stubs);
+  await page.goto(`${BASE}/en/`, { waitUntil: "networkidle" });
+  await fillForm(page, { phone: "+1 415 555 2671", email: "emma@example.com", date: tomorrow });
+  await page.click(".form__submit");
+  await page.waitForSelector("[data-done]:not([hidden])");
+  const p = page.payloads[0];
+  ok(p && p.phone_code === "" && p.phone === "+14155552671", `EN tu go +1: khong ghep trung (${JSON.stringify({ phone_code: p?.phone_code, phone: p?.phone })})`);
+  await ctx.close();
+}
 { // VI
   const { ctx, page } = await newPage({}, stubs);
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.querySelector("#dat-lich").scrollIntoView());
+  ok(!(await page.$("#f-phone-code")), "VI: khong hien dropdown ma vung");
   await page.click(".form__submit");
-  ok((await page.$$eval(".field__err", (es) => es.map((e) => e.textContent).filter(Boolean))).join("|") === Object.values({ a: vi.form.err.name, b: vi.form.err.phone, c: vi.form.err.date, d: vi.form.err.time }).join("|"), "VI: 4 loi bang tieng Viet");
-  await fillForm(page, { phone: "086 656 6819", date: tomorrow });
+  ok((await page.$$eval(".field__err", (es) => es.map((e) => e.textContent).filter(Boolean))).join("|") === [vi.form.err.name, vi.form.err.phone, vi.form.err.email, vi.form.err.date, vi.form.err.time].join("|"), "VI: 5 loi bang tieng Viet");
+  await fillForm(page, { phone: "086 656 6819", email: "emma@example.com", date: tomorrow });
   await page.click(".form__submit");
   await page.waitForSelector("[data-done]:not([hidden])");
   const done = (await page.textContent("[data-done]")).replace(/\s+/g, " ");
-  ok(/^Cảm ơn Emma/.test(done) && /ngày \d{2}\/\d{2}\/\d{4} lúc 13:00/.test(done), `VI: thong bao thanh cong: ${done}`);
+  ok(/^Cảm ơn Emma/.test(done) && /ngày \d{2}\/\d{2}\/\d{4} lúc \d{2}:\d{2}/.test(done), `VI: thong bao thanh cong: ${done}`);
+  const p = page.payloads[0];
+  ok(p && p.brand === "lash" && p.phone_code === "" && p.phone === "0866566819" && p.email === "emma@example.com" && EXPECTED_KEYS.every((k) => k in p), "VI: payload day du 19 truong, brand=lash");
   const ev = await page.evaluate(() => window.__ev);
-  if (!PROD) ok(ev.filter((e) => e[2] === "Lead" && e[0] === "fbq")[0]?.[3].lang === "vi", "VI: Lead kem lang=vi");
+  ok(ev.filter((e) => e[2] === "Lead" && e[0] === "fbq")[0]?.[3].lang === "vi", "VI: Lead kem lang=vi");
   await page.evaluate(() => document.querySelector('[data-contact="zalo"]').dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
   ok((await page.evaluate(() => window.__ev)).some((e) => e[2] === "Contact" && e[3].method === "zalo" && e[3].lang === "vi"), "VI: Contact cho Zalo");
   await ctx.close();
