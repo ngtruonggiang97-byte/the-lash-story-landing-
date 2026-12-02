@@ -34,7 +34,6 @@ export function captureClickIds() {
   return fromUrl;
 }
 
-const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
 
 export function initForm() {
@@ -169,8 +168,9 @@ export function initForm() {
     if (!ok) { errBox.textContent = I.sendError; errBox.hidden = false; return; }   // loi: khong ban Lead
 
     const done = document.querySelector("[data-done]");
-    const vars = { name: escapeHtml(payload.name), date: escapeHtml(fmtDate(payload.date)), time: escapeHtml(slot?.dataset.label || payload.time), phone: escapeHtml(ph.display) };
-    done.innerHTML = `<h3>${fill(I.done.title, vars)}</h3><p>${fill(I.done.body, vars)}</p>`;
+    const vars = { name: payload.name, date: fmtDate(payload.date), time: slot?.dataset.label || payload.time, phone: ph.display };
+    done.querySelector("[data-done-title]").textContent = fill(I.done.title, vars);
+    done.querySelector("[data-done-body]").textContent = fill(I.done.body, vars);
     form.classList.add("is-sent");
     done.hidden = false;
     done.focus();

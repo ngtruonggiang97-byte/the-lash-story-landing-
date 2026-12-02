@@ -137,13 +137,14 @@ if (reduce || !("IntersectionObserver" in window) || document.documentElement.cl
 
 /* ================= Sticky CTA mobile ================= */
 const sticky = $("[data-sticky]");
+const stickyLinks = $$("a", sticky);
 const seen = new Map();
 const io2 = new IntersectionObserver((entries) => {
   entries.forEach((en) => seen.set(en.target, en.isIntersecting));
   const show = ![...seen.values()].some(Boolean);
   sticky.classList.toggle("is-on", show);
   sticky.setAttribute("aria-hidden", String(!show));
-  sticky.tabIndex = show ? 0 : -1;
+  stickyLinks.forEach((a) => { a.tabIndex = show ? 0 : -1; });
 });
 [$(".hero"), $("#dat-lich"), $(".foot")].forEach((el) => io2.observe(el));
 

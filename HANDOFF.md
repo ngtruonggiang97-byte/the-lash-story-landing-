@@ -75,3 +75,7 @@ npm run i18n:table                # tạo lại I18N-REVIEW.md
 - Form đặt lịch: thêm trường Email bắt buộc (VI & EN, cập nhật Chính sách bảo mật), thêm dropdown đầu số quốc gia (`phone_code`, 45 nước + `Other (+)`, mặc định `+84 Vietnam`) chỉ trên bản EN với logic ghép số tự bỏ `0` đầu và không ghép trùng khi đã có `+`.
 - Cập nhật `FORM_ENDPOINT` dùng chung Nail & Lash (`AKfycbxZKZdEsWcc-I2y57e5ngxZYVFeqbr8e-eIRL5ywTS6Pvh7-1bYuJWyDdmKgoavYjMeNA/exec`), giữ `brand: "lash"`, payload đủ 19 cột A..S (`phone_code` cột C, `phone` cột D, `email` cột E, `gclid/gbraid/wbraid` cột Q..S), đồng bộ `apps-script/Code.gs`.
 - Cập nhật `scripts/check.mjs` và `scripts/check-i18n.mjs` chặn/mock `script.google.com` khi test tự động.
+
+### Cập nhật 02/12/2026
+- Khung cảm ơn sau khi gửi form (`.form__done`): thêm đoạn nhắc lịch sau 30 phút và nút CTA Instagram (`.btn--insta`, `data-contact="instagram"`) cho cả VI & EN.
+- Thêm nút chat Instagram (`.btn--insta`, `data-contact="instagram"`) ở Hero (cạnh nút Đặt lịch trong `.hero__actions`, nhãn responsive mobile/desktop) và thanh `.sticky-cta` mobile (2 cột đều nhau Đặt lịch + Instagram, bật/tắt `tabIndex` cho cả 2 link).

@@ -88,7 +88,10 @@
         <h1 class="hero__title"><span class="hero__line nacre-text">{{hero.line1}}</span> <span class="hero__line nacre-text">{{hero.line2}}</span></h1>
         <div class="hero__row">
           <p class="hero__sub">{{hero.sub}}</p>
-          <a href="#dat-lich" class="btn btn--pearl">{{hero.cta}}</a>
+          <div class="hero__actions">
+            <a href="#dat-lich" class="btn btn--pearl">{{hero.cta}}</a>
+            <a href="{{social.instagram}}" class="btn btn--insta hero__insta" target="_blank" rel="noopener" data-contact="instagram"><i>{{icon:instagram}}</i><span class="hero__insta-full">{{hero.instaFull}}</span><span class="hero__insta-short">{{hero.instaShort}}</span></a>
+          </div>
         </div>
       </div>
     </section>
@@ -247,7 +250,12 @@
         </div>
         <button class="btn btn--moss form__submit" type="submit">{{form.submit}}</button>
         <p class="form__error" data-form-error role="alert" hidden></p>
-        <div class="form__done" data-done hidden tabindex="-1"></div>
+        <div class="form__done" data-done hidden tabindex="-1">
+          <h3 data-done-title></h3>
+          <p data-done-body></p>
+          <p class="form__done-remind">{{form.done.remind}}</p>
+          <a class="btn btn--insta form__done-cta" href="{{social.instagram}}" target="_blank" rel="noopener" data-contact="instagram"><i>{{icon:instagram}}</i>{{form.done.instaCta}}</a>
+        </div>
       </form>
     </section>
   </main>
@@ -296,7 +304,10 @@
     </div>
   </dialog>
 
-  <a href="#dat-lich" class="sticky-cta" data-sticky aria-hidden="true" tabindex="-1">{{sticky.cta}}</a>
+  <div class="sticky-cta" data-sticky aria-hidden="true">
+    <a href="#dat-lich" class="btn btn--moss" tabindex="-1">{{sticky.cta}}</a>
+    <a href="{{social.instagram}}" class="btn btn--insta" target="_blank" rel="noopener" data-contact="instagram" tabindex="-1"><i>{{icon:instagram}}</i>{{sticky.insta}}</a>
+  </div>
 
   <!-- Chu cho JS (thong bao loi form, dinh dang ngay): cung nguon i18n voi phan HTML tinh -->
   <script type="application/json" id="i18n-data">{{@clientJson}}</script>

@@ -30,6 +30,8 @@ export default {
     line2: "tells a story",
     sub: "Góc nhỏ dành cho mi và lông mày trên phố Quán Thánh. Mỗi bộ mi bắt đầu từ một cuộc trò chuyện về đôi mắt bạn muốn có.",
     cta: "Đặt lịch",
+    instaFull: "Nhắn qua Instagram",
+    instaShort: "Nhắn tin",
   },
 
   story: {
@@ -150,6 +152,8 @@ export default {
     done: {
       title: "Cảm ơn {name}",
       body: "Studio đã nhận lịch ngày {date} lúc {time}. Studio sẽ nhắn số {phone} để xác nhận giờ và cùng bạn chọn kiểu mi.",
+      remind: "Nếu sau 30 phút chưa thấy nhân viên liên hệ lại, bạn nhắn qua Instagram của The Lash Story để nhắc lịch nhé, tránh bị lỡ hẹn.",
+      instaCta: "Nhắn qua Instagram",
     },
   },
 
@@ -191,5 +195,5 @@ export default {
 <p>The Lash Story, 43 Quán Thánh, Ba Đình, Hà Nội.</p>`,
   },
 
-  sticky: { cta: "Đặt lịch" },
+  sticky: { cta: "Đặt lịch", insta: "Nhắn tin" },
 };

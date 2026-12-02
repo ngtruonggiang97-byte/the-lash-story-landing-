@@ -29,6 +29,8 @@ export default {
     line2: "tells a story",
     sub: "A small corner for lashes and brows on Quán Thánh. Every set begins with a conversation about the eyes you want.",
     cta: "Book now",
+    instaFull: "Message on Instagram",
+    instaShort: "Message",
   },
 
   story: {
@@ -149,6 +151,8 @@ export default {
     done: {
       title: "Thank you, {name}",
       body: "We have received your request for {date} at {time}. We will message you on {phone} to confirm the time and choose a look together.",
+      remind: "If you do not hear back from our team within 30 minutes, please send us a quick reminder on The Lash Story Instagram so we do not miss your booking.",
+      instaCta: "Message us on Instagram",
     },
   },
 
@@ -190,5 +194,5 @@ export default {
 <p>The Lash Story, 43 Quan Thanh Street, Ba Dinh, Hanoi.</p>`,
   },
 
-  sticky: { cta: "Book now" },
+  sticky: { cta: "Book now", insta: "Message" },
 };
