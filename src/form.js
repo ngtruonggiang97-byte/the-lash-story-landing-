@@ -125,10 +125,13 @@ export function initForm() {
     if (!FORM_ENDPOINT) return true;            // chua noi Google Sheets: chi validate + cam on
     const res = await fetch(FORM_ENDPOINT, {
       method: "POST",
+      mode: "no-cors",
+      redirect: "manual",                       // bo vong redirect thu 2 sang script.googleusercontent.com
+      keepalive: true,
       headers: { "Content-Type": "text/plain;charset=utf-8" },   // request "don gian", Apps Script khong can preflight
       body: JSON.stringify(payload),
     });
-    return res.ok || res.type === "opaque";
+    return res.ok || res.type === "opaque" || res.type === "opaqueredirect";
   }
 
   form.addEventListener("submit", async (e) => {
