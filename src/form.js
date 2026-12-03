@@ -123,15 +123,18 @@ export function initForm() {
 
   async function send(payload) {
     if (!FORM_ENDPOINT) return true;            // chua noi Google Sheets: chi validate + cam on
-    const res = await fetch(FORM_ENDPOINT, {
+    // KHONG dung redirect:"manual" voi no-cors: Chromium chan ngay ("Failed to fetch").
+    // Apps Script ghi Sheet o request dau; redirect sau chi tra ket qua -> khong cho response, qua 3s coi nhu da gui.
+    // Mat mang / offline thi fetch van reject nhanh -> roi vao catch o noi goi.
+    const req = fetch(FORM_ENDPOINT, {
       method: "POST",
       mode: "no-cors",
-      redirect: "manual",                       // bo vong redirect thu 2 sang script.googleusercontent.com
       keepalive: true,
       headers: { "Content-Type": "text/plain;charset=utf-8" },   // request "don gian", Apps Script khong can preflight
       body: JSON.stringify(payload),
-    });
-    return res.ok || res.type === "opaque" || res.type === "opaqueredirect";
+    }).then(() => true);
+    const grace = new Promise((resolve) => setTimeout(() => resolve(true), 3000));
+    return Promise.race([req, grace]);
   }
 
   form.addEventListener("submit", async (e) => {
