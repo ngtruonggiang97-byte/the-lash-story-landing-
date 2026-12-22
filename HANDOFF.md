@@ -82,6 +82,6 @@ npm run i18n:table                # tạo lại I18N-REVIEW.md
 
 ### Cập nhật 22/12/2026 (tracking giống Nail)
 - Bấm nút Instagram bắn `instagram_click` (Meta: `InstagramClick`), không còn tính vào `contact`.
-- Bấm địa chỉ ở Our Story và footer (`data-contact="directions"`) bắn `directions_click` vào dataLayer. Khung Google review dùng chung link Maps nhưng không tính.
+- Bấm địa chỉ ở Our Story và footer (`data-contact="directions"`) bắn `directions_click` vào dataLayer. Bấm thẻ review hoặc "Xem đánh giá trên Google" (`data-contact="review"`) bắn `review_click`.
 - `generate_lead` và `contact` {method: whatsapp / zalo / hotline} giữ nguyên. `scripts/check-i18n.mjs` mục 5b kiểm tra mỗi lần bấm đúng 1 sự kiện, cả VI và EN.
-- Việc còn lại nằm trong GTM-PWKFLDJX và Google Ads (Ryan làm): container đang live chưa có tag conversion Google Ads nào.
+- Google Ads (qua GTM-PWKFLDJX): "Gửi form web" (`generate_lead`, Primary); Secondary: "Click contact web" (`contact` + `instagram_click`), "Chỉ đường web" (`directions_click`), "Click xem đánh giá Google" (`review_click`).
