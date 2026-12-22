@@ -35,7 +35,8 @@ export function initContactTracking() {
     const a = e.target.closest("[data-contact]");
     if (!a) return;
     if (a.dataset.contact === "instagram") trackInstagram();
-    else if (a.dataset.contact === "directions") trackDirections();
+    else if (a.dataset.contact === "directions") trackMaps("directions_click");
+    else if (a.dataset.contact === "review") trackMaps("review_click");
     else track("Contact", { method: a.dataset.contact });
   });
 }
@@ -49,9 +50,9 @@ function trackInstagram() {
   } catch { /* tracking khong duoc lam hong trang */ }
 }
 
-// Bam dia chi (Our Story, footer) mo Google Maps: "directions_click", chi vao dataLayer cho GTM. Khung Google review khong tinh.
-function trackDirections() {
+// Bam mo Google Maps, chi vao dataLayer cho GTM: dia chi (Our Story, footer) = "directions_click", the review va "Xem danh gia tren Google" = "review_click".
+function trackMaps(event) {
   try {
-    (window.dataLayer = window.dataLayer || []).push({ event: "directions_click", lang: lang() });
+    (window.dataLayer = window.dataLayer || []).push({ event, lang: lang() });
   } catch { /* tracking khong duoc lam hong trang */ }
 }

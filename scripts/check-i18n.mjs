@@ -229,7 +229,7 @@ const tomorrow = (() => { const d = new Date(Date.now() + 86400000); return `${d
 for (const [path, lang, chat] of [["/", "vi", "zalo"], ["/en/", "en", "whatsapp"]]) {
   const { ctx, page } = await newPage({}, stubs);
   await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-  const NAMES = ["generate_lead", "contact", "instagram_click", "directions_click"];
+  const NAMES = ["generate_lead", "contact", "instagram_click", "directions_click", "review_click"];
   const clickAll = (sel) => page.evaluate(([s, names]) => [...document.querySelectorAll(s)].map((el) => {
     const dl = (window.dataLayer = window.dataLayer || []);
     const n = dl.length, m = window.__ev.length;
@@ -242,8 +242,8 @@ for (const [path, lang, chat] of [["/", "vi", "zalo"], ["/en/", "en", "whatsapp"
   ok(ig.length === 3 && ig.every((r) => one(r, "instagram_click", undefined, "InstagramClick")), `${L}: 3 nut Instagram chi ban instagram_click, khong ban contact`);
   const dir = await clickAll(".story__facts a, .foot__info a[target]");
   ok(dir.length === 2 && dir.every((r) => one(r, "directions_click", undefined, "")), `${L}: 2 link dia chi ban directions_click`);
-  const rev = await clickAll("a.g-review");
-  ok(rev.length === 1 && rev[0].dl.length === 0 && rev[0].fb.length === 0, `${L}: khung Google review khong ban su kien`);
+  const rev = await clickAll("a.g-review, a.rv");
+  ok(rev.length === 4 && rev.every((r) => one(r, "review_click", undefined, "")), `${L}: 3 the review + link danh gia Google ban review_click`);
   for (const m of [chat, "hotline"]) {
     const r = await clickAll(`[data-contact="${m}"]`);
     ok(r.length === 1 && one(r[0], "contact", m, "Contact"), `${L}: ${m} ban contact dung 1 lan`);
