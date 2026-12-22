@@ -33,6 +33,25 @@ export function track(name, params = {}) {
 export function initContactTracking() {
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-contact]");
-    if (a) track("Contact", { method: a.dataset.contact });
+    if (!a) return;
+    if (a.dataset.contact === "instagram") trackInstagram();
+    else if (a.dataset.contact === "directions") trackDirections();
+    else track("Contact", { method: a.dataset.contact });
   });
+}
+
+// Bam sang Instagram khong phai lien he: su kien rieng "instagram_click", khong tinh vao contact / chuyen doi.
+function trackInstagram() {
+  const p = { lang: lang() };
+  try {
+    if (typeof window.fbq === "function") window.fbq("trackCustom", "InstagramClick", p);
+    (window.dataLayer = window.dataLayer || []).push({ event: "instagram_click", ...p });
+  } catch { /* tracking khong duoc lam hong trang */ }
+}
+
+// Bam dia chi (Our Story, footer) mo Google Maps: "directions_click", chi vao dataLayer cho GTM. Khung Google review khong tinh.
+function trackDirections() {
+  try {
+    (window.dataLayer = window.dataLayer || []).push({ event: "directions_click", lang: lang() });
+  } catch { /* tracking khong duoc lam hong trang */ }
 }
