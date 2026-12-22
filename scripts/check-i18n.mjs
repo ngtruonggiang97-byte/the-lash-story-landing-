@@ -20,6 +20,7 @@ const newPage = async (opts = {}, init) => {
     try { page.payloads.push(JSON.parse(route.request().postData() || "{}")); } catch { /* ignore */ }
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
+  await page.route("https://www.googletagmanager.com/**", (route) => route.abort());   // test khong gui so lieu that ve GA4 / Ads
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));
   return { ctx, page };
@@ -221,6 +222,32 @@ const tomorrow = (() => { const d = new Date(Date.now() + 86400000); return `${d
   ok(ev.filter((e) => e[2] === "Lead" && e[0] === "fbq")[0]?.[3].lang === "vi", "VI: Lead kem lang=vi");
   await page.evaluate(() => document.querySelector('[data-contact="zalo"]').dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
   ok((await page.evaluate(() => window.__ev)).some((e) => e[2] === "Contact" && e[3].method === "zalo" && e[3].lang === "vi"), "VI: Contact cho Zalo");
+  await ctx.close();
+}
+
+/* ============ 5b. Click tracking: moi lan bam dung 1 su kien ============ */
+for (const [path, lang, chat] of [["/", "vi", "zalo"], ["/en/", "en", "whatsapp"]]) {
+  const { ctx, page } = await newPage({}, stubs);
+  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  const NAMES = ["generate_lead", "contact", "instagram_click", "directions_click"];
+  const clickAll = (sel) => page.evaluate(([s, names]) => [...document.querySelectorAll(s)].map((el) => {
+    const dl = (window.dataLayer = window.dataLayer || []);
+    const n = dl.length, m = window.__ev.length;
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    return { dl: dl.slice(n).filter((e) => names.includes(e.event)).map(({ event, lang, method }) => ({ event, lang, method })), fb: window.__ev.slice(m).map((e) => e[2]) };
+  }), [sel, NAMES]);
+  const one = (r, event, method, fb) => r.dl.length === 1 && r.dl[0].event === event && r.dl[0].lang === lang && r.dl[0].method === method && r.fb.join() === fb;
+  const L = lang.toUpperCase();
+  const ig = await clickAll('[data-contact="instagram"]');
+  ok(ig.length === 3 && ig.every((r) => one(r, "instagram_click", undefined, "InstagramClick")), `${L}: 3 nut Instagram chi ban instagram_click, khong ban contact`);
+  const dir = await clickAll(".story__facts a, .foot__info a[target]");
+  ok(dir.length === 2 && dir.every((r) => one(r, "directions_click", undefined, "")), `${L}: 2 link dia chi ban directions_click`);
+  const rev = await clickAll("a.g-review");
+  ok(rev.length === 1 && rev[0].dl.length === 0 && rev[0].fb.length === 0, `${L}: khung Google review khong ban su kien`);
+  for (const m of [chat, "hotline"]) {
+    const r = await clickAll(`[data-contact="${m}"]`);
+    ok(r.length === 1 && one(r[0], "contact", m, "Contact"), `${L}: ${m} ban contact dung 1 lan`);
+  }
   await ctx.close();
 }
 

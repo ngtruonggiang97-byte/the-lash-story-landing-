@@ -111,7 +111,7 @@
           <div class="story__text">
             <p class="story__body" data-reveal="fade" style="--delay: calc(var(--stagger) * 2)">{{story.body}}</p>
             <p class="story__facts" data-reveal="fade" style="--delay: calc(var(--stagger) * 3)">
-              <a href="{{mapsUrl}}" target="_blank" rel="noopener"><i>{{icon:map-pin}}</i>{{story.address}}</a>
+              <a href="{{mapsUrl}}" target="_blank" rel="noopener" data-contact="directions"><i>{{icon:map-pin}}</i>{{story.address}}</a>
             </p>
           </div>
           <figure class="story__ph story__ph--2" data-reveal="fade" style="--delay: calc(var(--stagger) * 2)">
@@ -278,7 +278,7 @@
         <p class="foot__tag">{{footer.tagline}}</p>
       </div>
       <ul class="foot__info">
-        <li><i>{{icon:map-pin}}</i><a href="{{mapsUrl}}" target="_blank" rel="noopener">{{footer.address}}</a></li>
+        <li><i>{{icon:map-pin}}</i><a href="{{mapsUrl}}" target="_blank" rel="noopener" data-contact="directions">{{footer.address}}</a></li>
         <li><i>{{icon:phone}}</i><a href="{{contact.tel}}" data-contact="hotline">{{contact.phone}}</a></li>
       </ul>
       <ul class="foot__social" aria-label="{{footer.social}}">
